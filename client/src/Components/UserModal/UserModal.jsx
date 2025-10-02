@@ -1,21 +1,23 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 
 const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
   const isEditing = !!user;
-  
+
   const [formData, setFormData] = useState({
-    username: '',
-    dob: '',
-    age: '',
-    gender: '',
+    username: "",
+    dob: "",
+    age: "",
+    gender: "",
     communicationLanguage: [],
     photo: null,
-    addresses: [{ addressType: 'Home', addrLine: '', state: '', city: '', country: '' }],
+    addresses: [
+      { addressType: "Home", addrLine: "", state: "", city: "", country: "" },
+    ],
     documents: [],
-    documentTypes: []
+    documentTypes: [],
   });
 
-  const [newDocument, setNewDocument] = useState({ file: null, type: '' });
+  const [newDocument, setNewDocument] = useState({ file: null, type: "" });
   const [existingDocuments, setExistingDocuments] = useState([]);
   const [existingPhoto, setExistingPhoto] = useState(null);
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
@@ -23,30 +25,52 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
 
   // Available language options
   const languageOptions = [
-    'English', 'Tamil', 'Hindi', 'Spanish', 'French', 'German', 
-    'Chinese', 'Japanese', 'Arabic', 'Russian', 'Portuguese',
-    'Italian', 'Korean', 'Dutch', 'Turkish', 'Vietnamese'
+    "English",
+    "Tamil",
+    "Hindi",
+    "Spanish",
+    "French",
+    "German",
+    "Chinese",
+    "Japanese",
+    "Arabic",
+    "Russian",
+    "Portuguese",
+    "Italian",
+    "Korean",
+    "Dutch",
+    "Turkish",
+    "Vietnamese",
   ];
 
   useEffect(() => {
     if (user) {
       // Convert comma-separated languages to array
-      const languages = user.communicationLanguage 
-        ? user.communicationLanguage.split(',').map(lang => lang.trim())
+      const languages = user.communicationLanguage
+        ? user.communicationLanguage.split(",").map((lang) => lang.trim())
         : [];
 
       setFormData({
-        username: user.username || '',
-        dob: user.dob || '',
-        age: user.age || '',
-        gender: user.gender || '',
+        username: user.username || "",
+        dob: user.dob || "",
+        age: user.age || "",
+        gender: user.gender || "",
         communicationLanguage: languages,
         photo: null,
-        addresses: user.addresses && user.addresses.length > 0 
-          ? user.addresses 
-          : [{ addressType: 'Home', addrLine: '', state: '', city: '', country: '' }],
+        addresses:
+          user.addresses && user.addresses.length > 0
+            ? user.addresses
+            : [
+                {
+                  addressType: "Home",
+                  addrLine: "",
+                  state: "",
+                  city: "",
+                  country: "",
+                },
+              ],
         documents: [],
-        documentTypes: []
+        documentTypes: [],
       });
 
       // Set existing documents and photo for display
@@ -57,15 +81,23 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
     } else {
       // Reset for new user
       setFormData({
-        username: '',
-        dob: '',
-        age: '',
-        gender: '',
+        username: "",
+        dob: "",
+        age: "",
+        gender: "",
         communicationLanguage: [],
         photo: null,
-        addresses: [{ addressType: 'Home', addrLine: '', state: '', city: '', country: '' }],
+        addresses: [
+          {
+            addressType: "Home",
+            addrLine: "",
+            state: "",
+            city: "",
+            country: "",
+          },
+        ],
         documents: [],
-        documentTypes: []
+        documentTypes: [],
       });
       setExistingDocuments([]);
       setExistingPhoto(null);
@@ -75,32 +107,38 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (languageDropdownRef.current && !languageDropdownRef.current.contains(event.target)) {
+      if (
+        languageDropdownRef.current &&
+        !languageDropdownRef.current.contains(event.target)
+      ) {
         setShowLanguageDropdown(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   const getFileUrl = (filePath) => {
     if (!filePath) return null;
-    const parts = filePath.split('/');
+    const parts = filePath.split("/");
     const fileName = parts[parts.length - 1];
     const fileType = parts[0]; // photos or documents
     return `${apiBaseUrl}/files/${fileType}/${fileName}`;
   };
 
   const calculateAge = (dob) => {
-    if (!dob) return '';
+    if (!dob) return "";
     const birthDate = new Date(dob);
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
       age--;
     }
     return age.toString();
@@ -108,49 +146,51 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
 
     // Auto-calculate age when DOB changes
-    if (name === 'dob' && !formData.age) {
+    if (name === "dob" && !formData.age) {
       const calculatedAge = calculateAge(value);
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        age: calculatedAge
+        age: calculatedAge,
       }));
     }
   };
 
   const handleLanguageToggle = (language) => {
-    setFormData(prev => {
+    setFormData((prev) => {
       const isSelected = prev.communicationLanguage.includes(language);
       if (isSelected) {
         return {
           ...prev,
-          communicationLanguage: prev.communicationLanguage.filter(lang => lang !== language)
+          communicationLanguage: prev.communicationLanguage.filter(
+            (lang) => lang !== language
+          ),
         };
       } else {
         return {
           ...prev,
-          communicationLanguage: [...prev.communicationLanguage, language]
+          communicationLanguage: [...prev.communicationLanguage, language],
         };
       }
     });
   };
 
   const handleSelectAllLanguages = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      communicationLanguage: [...languageOptions]
+      communicationLanguage: [...languageOptions],
     }));
   };
 
   const handleClearAllLanguages = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      communicationLanguage: []
+      communicationLanguage: [],
     }));
   };
 
@@ -162,93 +202,97 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
     const updatedAddresses = [...formData.addresses];
     updatedAddresses[index] = {
       ...updatedAddresses[index],
-      [field]: value
+      [field]: value,
     };
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      addresses: updatedAddresses
+      addresses: updatedAddresses,
     }));
   };
 
   const addAddress = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       addresses: [
         ...prev.addresses,
-        { addressType: 'Home', addrLine: '', state: '', city: '', country: '' }
-      ]
+        { addressType: "Home", addrLine: "", state: "", city: "", country: "" },
+      ],
     }));
   };
 
   const removeAddress = (index) => {
     if (formData.addresses.length > 1) {
       const updatedAddresses = formData.addresses.filter((_, i) => i !== index);
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        addresses: updatedAddresses
+        addresses: updatedAddresses,
       }));
     }
   };
 
   const handleDocumentFileChange = (e) => {
-    setNewDocument(prev => ({
+    setNewDocument((prev) => ({
       ...prev,
-      file: e.target.files[0]
+      file: e.target.files[0],
     }));
   };
 
   const handleDocumentTypeChange = (e) => {
-    setNewDocument(prev => ({
+    setNewDocument((prev) => ({
       ...prev,
-      type: e.target.value
+      type: e.target.value,
     }));
   };
 
   const addDocument = () => {
     if (newDocument.file && newDocument.type) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         documents: [...prev.documents, newDocument.file],
-        documentTypes: [...prev.documentTypes, newDocument.type]
+        documentTypes: [...prev.documentTypes, newDocument.type],
       }));
-      setNewDocument({ file: null, type: '' });
+      setNewDocument({ file: null, type: "" });
       // Clear file input
-      document.getElementById('document-file').value = '';
+      document.getElementById("document-file").value = "";
     } else {
-      alert('Please select both a file and document type');
+      alert("Please select both a file and document type");
     }
   };
 
   const removeDocument = (index) => {
     const updatedDocuments = formData.documents.filter((_, i) => i !== index);
-    const updatedDocumentTypes = formData.documentTypes.filter((_, i) => i !== index);
-    setFormData(prev => ({
+    const updatedDocumentTypes = formData.documentTypes.filter(
+      (_, i) => i !== index
+    );
+    setFormData((prev) => ({
       ...prev,
       documents: updatedDocuments,
-      documentTypes: updatedDocumentTypes
+      documentTypes: updatedDocumentTypes,
     }));
   };
 
   const removeExistingDocument = async (docId) => {
-    if (window.confirm('Are you sure you want to remove this document?')) {
+    if (window.confirm("Are you sure you want to remove this document?")) {
       try {
         await fetch(`${apiBaseUrl}/users/${user.userId}/documents/${docId}`, {
-          method: 'DELETE'
+          method: "DELETE",
         });
         // Remove from existing documents list
-        setExistingDocuments(prev => prev.filter(doc => doc.docId !== docId));
-        alert('Document removed successfully');
+        setExistingDocuments((prev) =>
+          prev.filter((doc) => doc.docId !== docId)
+        );
+        alert("Document removed successfully");
       } catch (error) {
-        console.error('Error removing document:', error);
-        alert('Error removing document');
+        console.error("Error removing document:", error);
+        alert("Error removing document");
       }
     }
   };
 
   const handlePhotoChange = (e) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      photo: e.target.files[0]
+      photo: e.target.files[0],
     }));
     // Clear existing photo preview when new photo is selected
     if (e.target.files[0]) {
@@ -257,28 +301,28 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
   };
 
   const removePhoto = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      photo: null
+      photo: null,
     }));
     setExistingPhoto(null);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const submitData = new FormData();
-    submitData.append('username', formData.username);
-    submitData.append('dob', formData.dob);
-    submitData.append('age', formData.age);
-    submitData.append('gender', formData.gender);
-    
+    submitData.append("username", formData.username);
+    submitData.append("dob", formData.dob);
+    submitData.append("age", formData.age);
+    submitData.append("gender", formData.gender);
+
     // Convert language array to comma-separated string
-    const languagesString = formData.communicationLanguage.join(', ');
-    submitData.append('communicationLanguage', languagesString);
+    const languagesString = formData.communicationLanguage.join(", ");
+    submitData.append("communicationLanguage", languagesString);
 
     if (formData.photo) {
-      submitData.append('photo', formData.photo);
+      submitData.append("photo", formData.photo);
     }
 
     formData.addresses.forEach((address, index) => {
@@ -290,32 +334,32 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
     });
 
     formData.documents.forEach((document, index) => {
-      submitData.append('documents', document);
-      submitData.append('documentTypes', formData.documentTypes[index]);
+      submitData.append("documents", document);
+      submitData.append("documentTypes", formData.documentTypes[index]);
     });
 
     try {
-      const url = isEditing 
+      const url = isEditing
         ? `${apiBaseUrl}/users/${user.userId}`
         : `${apiBaseUrl}/users`;
-      
-      const method = isEditing ? 'PUT' : 'POST';
+
+      const method = isEditing ? "PUT" : "POST";
 
       const response = await fetch(url, {
         method: method,
-        body: submitData
+        body: submitData,
       });
 
       if (response.ok) {
-        alert(`User ${isEditing ? 'updated' : 'created'} successfully!`);
+        alert(`User ${isEditing ? "updated" : "created"} successfully!`);
         onSave();
       } else {
         const errorData = await response.json();
-        alert(`Error: ${errorData.message || 'Something went wrong'}`);
+        alert(`Error: ${errorData.message || "Something went wrong"}`);
       }
     } catch (error) {
-      console.error('Error saving user:', error);
-      alert('Error saving user');
+      console.error("Error saving user:", error);
+      alert("Error saving user");
     }
   };
 
@@ -323,8 +367,10 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{isEditing ? 'Edit User' : 'Add New User'}</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
+          <h2>{isEditing ? "Edit User" : "Add New User"}</h2>
+          <button className="close-btn" onClick={onClose}>
+            ×
+          </button>
         </div>
 
         <form onSubmit={handleSubmit} className="user-form">
@@ -382,33 +428,32 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
             <div className="form-group">
               <label>Communication Language</label>
               <div className="custom-multi-select" ref={languageDropdownRef}>
-                <div 
+                <div
                   className="select-trigger"
                   onClick={toggleLanguageDropdown}
                 >
                   <span>
-                    {formData.communicationLanguage.length > 0 
+                    {formData.communicationLanguage.length > 0
                       ? `${formData.communicationLanguage.length} language(s) selected`
-                      : 'Select languages'
-                    }
+                      : "Select languages"}
                   </span>
                   <span className="dropdown-arrow">▼</span>
                 </div>
-                
+
                 {showLanguageDropdown && (
                   <div className="dropdown-menu">
                     <div className="dropdown-header">
                       <span>Select Languages</span>
                       <div className="dropdown-actions">
-                        <button 
-                          type="button" 
+                        <button
+                          type="button"
                           className="btn-link"
                           onClick={handleSelectAllLanguages}
                         >
                           Select All
                         </button>
-                        <button 
-                          type="button" 
+                        <button
+                          type="button"
                           className="btn-link"
                           onClick={handleClearAllLanguages}
                         >
@@ -417,11 +462,13 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                       </div>
                     </div>
                     <div className="dropdown-options">
-                      {languageOptions.map(language => (
+                      {languageOptions.map((language) => (
                         <label key={language} className="checkbox-option">
                           <input
                             type="checkbox"
-                            checked={formData.communicationLanguage.includes(language)}
+                            checked={formData.communicationLanguage.includes(
+                              language
+                            )}
                             onChange={() => handleLanguageToggle(language)}
                           />
                           <span className="checkmark"></span>
@@ -432,11 +479,11 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                   </div>
                 )}
               </div>
-              
+
               {formData.communicationLanguage.length > 0 && (
                 <div className="selected-languages">
                   <strong>Selected: </strong>
-                  {formData.communicationLanguage.join(', ')}
+                  {formData.communicationLanguage.join(", ")}
                 </div>
               )}
             </div>
@@ -445,12 +492,12 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
               <label>Photo</label>
               {existingPhoto && (
                 <div className="existing-photo">
-                  <img 
-                    src={getFileUrl(existingPhoto)} 
-                    alt="Current" 
+                  <img
+                    src={getFileUrl(existingPhoto)}
+                    alt="Current"
                     className="photo-preview"
                     onError={(e) => {
-                      e.target.style.display = 'none';
+                      e.target.style.display = "none";
                     }}
                   />
                   <button
@@ -469,7 +516,8 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
               />
               {formData.photo && (
                 <div className="new-photo-preview">
-                  <strong>New photo: </strong>{formData.photo.name}
+                  <strong>New photo: </strong>
+                  {formData.photo.name}
                 </div>
               )}
             </div>
@@ -479,11 +527,15 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
           <div className="form-section">
             <div className="section-header">
               <h3>Address Details</h3>
-              <button type="button" className="btn btn-secondary" onClick={addAddress}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={addAddress}
+              >
                 + Add Address
               </button>
             </div>
-            
+
             {formData.addresses.map((address, index) => (
               <div key={index} className="address-group">
                 <div className="form-row">
@@ -491,7 +543,13 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                     <label>Address Type</label>
                     <select
                       value={address.addressType}
-                      onChange={(e) => handleAddressChange(index, 'addressType', e.target.value)}
+                      onChange={(e) =>
+                        handleAddressChange(
+                          index,
+                          "addressType",
+                          e.target.value
+                        )
+                      }
                     >
                       <option value="Home">Home</option>
                       <option value="Office">Office</option>
@@ -499,12 +557,13 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                   </div>
 
                   <div className="form-group">
-                    <label>Address Line *</label>
+                    <label>Address</label>
                     <input
                       type="text"
                       value={address.addrLine}
-                      onChange={(e) => handleAddressChange(index, 'addrLine', e.target.value)}
-                      required
+                      onChange={(e) =>
+                        handleAddressChange(index, "addrLine", e.target.value)
+                      }
                     />
                   </div>
 
@@ -513,7 +572,9 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                     <input
                       type="text"
                       value={address.city}
-                      onChange={(e) => handleAddressChange(index, 'city', e.target.value)}
+                      onChange={(e) =>
+                        handleAddressChange(index, "city", e.target.value)
+                      }
                     />
                   </div>
                 </div>
@@ -524,7 +585,9 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                     <input
                       type="text"
                       value={address.state}
-                      onChange={(e) => handleAddressChange(index, 'state', e.target.value)}
+                      onChange={(e) =>
+                        handleAddressChange(index, "state", e.target.value)
+                      }
                     />
                   </div>
 
@@ -533,7 +596,9 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                     <input
                       type="text"
                       value={address.country}
-                      onChange={(e) => handleAddressChange(index, 'country', e.target.value)}
+                      onChange={(e) =>
+                        handleAddressChange(index, "country", e.target.value)
+                      }
                     />
                   </div>
 
@@ -565,19 +630,20 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
             {isEditing && existingDocuments.length > 0 && (
               <div className="existing-documents">
                 <h4>Existing Documents:</h4>
-                {existingDocuments.map(doc => (
+                {existingDocuments.map((doc) => (
                   <div key={doc.docId} className="document-item existing">
                     <div className="document-info">
-                      <a 
-                        href={getFileUrl(doc.docUrl)} 
-                        target="_blank" 
+                      <a
+                        href={getFileUrl(doc.docUrl)}
+                        target="_blank"
                         rel="noopener noreferrer"
                         className="document-link"
                       >
                         {doc.docType}
                       </a>
                       <span className="document-date">
-                        (Uploaded: {new Date(doc.uploadedAt).toLocaleDateString()})
+                        (Uploaded:{" "}
+                        {new Date(doc.uploadedAt).toLocaleDateString()})
                       </span>
                     </div>
                     <button
@@ -591,7 +657,7 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                 ))}
               </div>
             )}
-            
+
             {/* New Documents Upload */}
             <div className="document-input">
               <div className="form-row">
@@ -602,6 +668,15 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                     type="file"
                     onChange={handleDocumentFileChange}
                   />
+                  <small
+                    style={{
+                      display: "block",
+                      fontSize: "12px",
+                      color: "#666",
+                    }}
+                  >
+                    Select file → click "Add Document"
+                  </small>
                 </div>
 
                 <div className="form-group">
@@ -633,7 +708,9 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
                 <h4>New Documents to Upload:</h4>
                 {formData.documents.map((doc, index) => (
                   <div key={index} className="document-item new">
-                    <span>{formData.documentTypes[index]} - {doc.name}</span>
+                    <span>
+                      {formData.documentTypes[index]} - {doc.name}
+                    </span>
                     <button
                       type="button"
                       className="btn btn-danger btn-sm"
@@ -652,7 +729,7 @@ const UserModal = ({ user, onClose, onSave, apiBaseUrl }) => {
               Cancel
             </button>
             <button type="submit" className="btn btn-primary">
-              {isEditing ? 'Update User' : 'Create User'}
+              {isEditing ? "Update User" : "Create User"}
             </button>
           </div>
         </form>
